@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PIAR</title>
+    <!-- Carga de Tailwind CSS para un diseño moderno y responsivo -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Aplicar un estilo de fuente para consistencia */
+        body { font-family: "Inter", sans-serif; }
+
+        /* Estilos específicos para la tabla PIAR */
+        .piar-table th, .piar-table td {
+            border: 1px solid #e5e7eb; /* gray-200 */
+            padding: 8px;
+            text-align: left;
+            vertical-align: top;
+        }
+        .piar-table th {
+            background-color: #f3ff6; /* gray-50 */
+            font-weight: 700;
+            color: #111827; /* gray-900 */
+            font-size: 0.875rem; /* text-sm */
+        }
+    </style>
+</head>
+<body class="bg-gray-50 p-4 sm:p-8">
+
+<div class="max-w-6xl mx-auto bg-white p-6 sm:p-10 rounded-xl shadow-2xl">
+    <h2 class="text-3xl font-extrabold text-teal-700 text-center mb-8 border-b-4 border-teal-600 pb-3">
+        📝 Generador de Contenido para PIAR
+    </h2>
+
+    <!-- INFORMACIÓN INSTITUCIONAL -->
+    <div class="border border-teal-300 p-5 rounded-xl mb-6 bg-teal-50">
+        <h3 class="text-xl font-semibold text-teal-800 mb-4 border-b border-teal-300 pb-2">🏢 Datos Institucionales y Formalidad</h3>
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div class="md:col-span-2">
+                <label for="institutionName" class="block mt-2 font-semibold text-gray-700">Nombre de la Institución Educativa</label>
+                <input type="text" id="institutionName" placeholder="I.E. Técnica Inclusiva" class="w-full p-2 mt-1 border border-teal-200 rounded-lg focus:ring-2 focus:ring-teal-500">
+            </div>
+
+            <!-- CARGA DE LOGO LOCAL -->
+            <div class="col-span-1">
+                <label for="logoInput" class="block mt-2 font-semibold text-gray-700">Logo Institucional (JPG, PNG)</label>
+                <input type="file" id="logoInput" accept="image/png, image/jpeg, image/webp" onchange="previewLogo(event)" class="w-full mt-1 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-teal-100 file:text-teal-700 hover:file:bg-teal-200 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2 transition duration-150">
+            </div>
+            <div class="flex items-center justify-center pt-2">
+                <div id="logoPreviewContainer" class="w-24 h-24 border border-teal-300 rounded-lg flex items-center justify-center overflow-hidden bg-white shadow-inner">
+                    <img id="logoPreview" src="" alt="Vista previa del logo" class="max-w-full max-h-full object-contain hidden">
+                    <span id="logoPlaceholder" class="text-xs text-gray-400 p-1 text-center">Sin Logo</span>
+                </div>
+            </div>
+            <!-- FIN CARGA LOGO -->
+
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mt-4">
+             <div>
+                <label for="elaborationDate" class="block mt-2 font-semibold text-gray-700">Fecha de Elaboración</label>
+                <input type="date" id="elaborationDate" value="" class="w-full p-2 mt-1 border border-teal-200 rounded-lg focus:ring-2 focus:ring-teal-500">
+            </div>
+             <div>
+                <label for="sede" class="block mt-2 font-semibold text-gray-700">Sede</label>
+                <input type="text" id="sede" placeholder="Principal / Rural" class="w-full p-2 mt-1 border border-teal-200 rounded-lg focus:ring-2 focus:ring-teal-500">
+            </div>
+            <div>
+                <label for="jornada" class="block mt-2 font-semibold text-gray-700">Jornada</label>
+                <input type="text" id="jornada" placeholder="Mañana / Tarde" class="w-full p-2 mt-1 border border-teal-200 rounded-lg focus:ring-2 focus:ring-teal-500">
+            </div>
+            <div>
+                <label for="period" class="block mt-2 font-semibold text-gray-700">Trimestre a Planear</label>
+                <input type="text" id="period" value="Tercer Trimestre" placeholder="Tercer Trimestre" class="w-full p-2 mt-1 border border-teal-200 rounded-lg focus:ring-2 focus:ring-teal-500">
+            </div>
+        </div>
+
+        <label for="docentesCargo" class="block mt-4 font-semibold text-gray-700">Docentes que elaboran y Cargo</label>
+        <textarea id="docentesCargo" placeholder="Ej: Lic. Ana Gómez (Docente Titular), Dra. Luisa Pérez (Docente de Apoyo)" class="w-full p-2 mt-1 border border-teal-200 rounded-lg focus:ring-2 focus:ring-teal-500 min-h-[50px]"></textarea>
+    </div>
+
+    <!-- Configuración de Modo -->
+    <div class="border border-teal-300 p-5 rounded-xl mb-6 bg-teal-50">
+        <h3 class="text-xl font-semibold text-teal-800 mb-4 border-b border-teal-300 pb-2">⚙️ Configuración del Generador</h3>
+        <label for="modeSelect" class="block mt-2 font-semibold text-gray-700">Modo de Funcionamiento</label>
+        <select id="modeSelect" onchange="toggleApiKey()" class="w-full p-2 mt-1 border border-teal-200 rounded-lg focus:ring-2 focus:ring-teal-500">
+            <option value="online">Modo Online (IA PIAR)</option>
+            <option value="local">Modo Local (Estructura Vacía)</option>
+        </select>
+
+        <div id="apiGroup" class="mt-4 hidden">
+            <label for="apiKey" class="block font-semibold text-gray-700">🔑 API Key de Gemini</label>
+            <div class="grid grid-cols-1 sm:grid-cols-[1fr_auto] gap-2 mt-1">
+                <input type="password" id="apiKey" placeholder="Pega tu clave aquí..." class="p-2 border border-teal-200 rounded-lg focus:ring-2 focus:ring-teal-500">
+                <button onclick="testApiKey()" class="bg-amber-500 hover:bg-amber-600 text-white font-bold py-2 px-4 rounded-lg transition duration-150">Comprobar Conexión</button>
+            </div>
+            <span id="connectionStatus" class="text-sm font-medium mt-2 block">Estado: Desconectado</span>
+        </div>
+    </div>
+
+    <!-- DATOS DEL ESTUDIANTE Y BARRERAS (4 COLUMNAS) -->
+    <div class="border border-blue-300 p-5 rounded-xl mb-6 bg-blue-50">
+        <h3 class="text-xl font-semibold text-blue-800 mb-4 border-b border-blue-300 pb-2">🧑‍🎓 DATOS DEL ESTUDIANTE y Foco de Ajuste</h3>
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <!-- Columna 1: Nombre -->
+            <div>
+                <label for="studentName" class="block mt-2 font-semibold text-gray-700">Nombre</label>
+                <input type="text" id="studentName" placeholder="Juan Pérez" class="w-full p-2 mt-1 border border-blue-200 rounded-lg focus:ring-2 focus:ring-blue-500">
+            </div>
+            <!-- Columna 2: Edad -->
+            <div>
+                <label for="studentAge" class="block mt-2 font-semibold text-gray-700">Edad</label>
+                <input type="number" id="studentAge" placeholder="10" class="w-full p-2 mt-1 border border-blue-200 rounded-lg focus:ring-2 focus:ring-blue-500">
+            </div>
+            <!-- Columna 3: Grado -->
+            <div>
+                <label for="grade" class="block mt-2 font-semibold text-gray-700">Grado</label>
+                <select id="grade" class="w-full p-2 mt-1 border border-blue-200 rounded-lg focus:ring-2 focus:ring-blue-500">
+                    <option value="1">1°</option><option value="2">2°</option><option value="3">3°</option><option value="4">4°</option>
+                    <option value="5">5°</option><option value="6">6°</option><option value="7">7°</option><option value="8">8°</option>
+                    <option value="9">9°</option><option value="10">10°</option><option value="11">11°</option>
+                </select>
+            </div>
+            <!-- Columna 4: Condición -->
+            <div>
+                <label for="condition" class="block mt-2 font-semibold text-gray-700">Condición/Diagnóstico</label>
+                <select id="condition" onchange="loadBarriersByCondition()" class="w-full p-2 mt-1 border border-blue-200 rounded-lg focus:ring-2 focus:ring-blue-500">
+                    <!-- OPCIONES ACTUALIZADAS -->
+                    <option value="Sin diagnostico" selected>Sin diagnóstico (No aplica)</option>
+                    <option value="Discapacidad Intelectual">Discapacidad Intelectual</option>
+                    <option value="Discapacidad Auditiva">Discapacidad Auditiva (Sordera/Hipoacusia)</option>
+                    <option value="Discapacidad Visual">Discapacidad Visual (Ceguera/Baja Visión)</option>
+                    <option value="Discapacidad Fisica">Discapacidad Física (Movilidad reducida)</option>
+                    <option value="Sordoceguera">Sordoceguera</option>
+                    <option value="TEA">Trastorno del Espectro Autista (TEA)</option>
+                    <option value="Discapacidad Psicosocial">Discapacidad Psicosocial (Mental)</option>
+                    <option value="Discapacidad Multiple">Discapacidad Múltiple</option>
+                    <option value="TDAH">Trastorno de Déficit de Atención e Hiperactividad (TDAH)</option>
+                    <option value="TEL">Trastorno Específico del Lenguaje (TEL)</option>
+                    <option value="DEA">Trastorno Específico del Aprendizaje (DEA/Dislexia)</option>
+                    <option value="Talento Excepcional">Talento Excepcional</option>
+                    <!-- FIN OPCIONES ACTUALIZADAS -->
+                </select>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+            <div>
+                <label for="subjectArea" class="block font-semibold text-gray-700">Área o Asignatura Foco</label>
+                <input type="text" id="subjectArea" value="Lenguaje" placeholder="Ej: Matemáticas, Lenguaje, C. Sociales" class="w-full p-2 mt-1 border border-blue-200 rounded-lg focus:ring-2 focus:ring-blue-500">
+            </div>
+             <div>
+                <label for="goal" class="block font-semibold text-gray-700">Objetivo/Propósito (EBC o DBA)</label>
+                <input type="text" id="goal" placeholder="Ej: Analizar textos narrativos, identificando la estructura." class="w-full p-2 mt-1 border border-blue-200 rounded-lg focus:ring-2 focus:ring-blue-500">
+            </div>
+        </div>
+
+        <label class="block mt-4 font-semibold text-gray-700">Barreras de Aprendizaje Identificadas (Seleccione las más relevantes)</label>
+        <div id="barrierSelection" class="mt-2 p-3 border border-blue-200 rounded-lg bg-white grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-40 overflow-y-auto">
+            <!-- Checkboxes de barreras se cargarán aquí dinámicamente -->
+        </div>
+
+        <label for="barriersFreeText" class="block mt-4 font-medium text-gray-700">Otras Barreras/Barreras del Contexto (Escriba aquí)</label>
+        <textarea id="barriersFreeText" placeholder="Ej: Barrera actitudinal del docente, Barrera de recursos tecnológicos." class="w-full p-2 mt-1 border border-blue-200 rounded-lg focus:ring-2 focus:ring-blue-500"></textarea>
+    </div>
+
+    <!-- DESCRIPCIONES Y COMPROMISO FAMILIAR -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+        <!-- Descripciones del Estudiante (Según PIAR) -->
+        <div class="border border-green-300 p-5 rounded-xl bg-green-50">
+            <h3 class="text-xl font-semibold text-green-800 mb-4 border-b border-green-300 pb-2">🧠 Perfil del Estudiante (Para la IA)</h3>
+
+            <label for="generalDescription" class="block mt-2 font-semibold text-gray-700">Descripción General (Gustos, Intereses, Expectativas)</label>
+            <textarea id="generalDescription" placeholder="Ej: Juan muestra gran interés por los dinosaurios y los videojuegos. La familia espera que mejore su lectura." class="w-full p-2 mt-1 border border-green-200 rounded-lg focus:ring-2 focus:ring-green-500 min-h-[150px]"></textarea>
+
+            <label for="skillDescription" class="block mt-4 font-semibold text-gray-700">Descripción de Habilidades y Competencias (Lo que hace bien)</label>
+            <textarea id="skillDescription" placeholder="Ej: Posee alta creatividad, es un excelente líder en grupos pequeños y tiene buena memoria visual." class="w-full p-2 mt-1 border border-green-200 rounded-lg focus:ring-2 focus:ring-green-500 min-h-[150px]"></textarea>
+        </div>
+
+        <!-- Compromiso Familiar -->
+        <div class="border border-red-300 p-5 rounded-xl bg-red-50">
+            <h3 class="text-xl font-semibold text-red-800 mb-4 border-b border-red-300 pb-2">🤝 Compromiso Familiar (Para Exportar)</h3>
+            <label for="familyCommitment" class="block mt-2 font-semibold text-gray-700">Compromiso de la Familia/Acudiente con el proceso</label>
+            <textarea id="familyCommitment" placeholder="Ej: Me comprometo a revisar la agenda diaria, practicar 15 minutos de lectura con el estudiante, y asistir a las reuniones trimestrales." class="w-full p-2 mt-1 border border-red-200 rounded-lg focus:ring-2 focus:ring-red-500 min-h-[360px]"></textarea>
+        </div>
+    </div>
+
+    <!-- BOTONES -->
+    <div class="flex flex-col sm:flex-row gap-4 mb-8">
+        <button class="flex-1 bg-teal-600 hover:bg-teal-700 text-white font-bold py-3 px-6 rounded-xl transition duration-300 shadow-md generate-btn" onclick="iniciarGeneracion()">
+            Generar Contenido PIAR
+        </button>
+        <button class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-xl transition duration-300 shadow-md" onclick="exportToWord()">
+            Exportar PIAR a Word (.doc)
+        </button>
+        <button class="bg-red-500 hover:bg-red-600 text-white font-bold py-3 px-6 rounded-xl transition duration-300 shadow-md" onclick="limpiarFormulario()">
+            Limpiar Formulario
+        </button>
+    </div>
+
+    <!-- SALIDA DEL PLAN CON FORMATO PIAR -->
+    <div id="output" class="min-h-[300px] p-6 border-4 border-teal-500 rounded-xl bg-teal-50 shadow-inner">
+        <p class="text-gray-500 text-center">El contenido del PIAR aparecerá aquí, listo para exportar.</p>
+    </div>
+</div>
+
+<script>
+    // Variable global para almacenar la imagen Base64 del logo
+    let logoBase64 = '';
+
+    // --- Funciones de Carga de Logo ---
+    function previewLogo(event) {
+        const file = event.target.files[0];
+        const previewImg = document.getElementById('logoPreview');
+        const placeholderSpan = document.getElementById('logoPlaceholder');
+
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                logoBase64 = e.target.result;
+                previewImg.src = logoBase64;
+                previewImg.classList.remove('hidden');
+                placeholderSpan.classList.add('hidden');
+            };
+            reader.readAsDataURL(file); // Lee el archivo como Base64
+        } else {
+            logoBase64 = '';
+            previewImg.classList.add('hidden');
+            placeholderSpan.classList.remove('hidden');
+        }
+    }
+
+
+    // --- MAPEO DE BARRERAS DINÁMICAS (ACTUALIZADO) ---
+    const barrierMappings = {
+        "Sin diagnostico": ["Barrera actitudinal (baja motivación o ansiedad)", "Barrera comunicativa (dificultad para expresarse)", "Barrera pedagógica (metodología inflexible)", "Barrera de recursos (falta de materiales)"],
+        "Discapacidad Intelectual": ["Barrera cognitiva (dificultad para procesar información abstracta)", "Barrera de tiempo (requiere ritmo más lento)", "Barrera de memoria (dificultad para retener instrucciones largas)", "Barrera de generalización"],
+        "Discapacidad Auditiva": ["Barrera comunicativa (no acceso a lengua de señas/subtítulos)", "Barrera de participación (aulas muy ruidosas)", "Barrera de información oral (dependencia de la lectura labial)"],
+        "Discapacidad Visual": ["Barrera de acceso a texto impreso (tamaño, contraste)", "Barrera espacial (navegación en el aula)", "Barrera de material visual (gráficos, mapas sin relieve)"],
+        "Discapacidad Fisica": ["Barrera de acceso físico (movilidad en el aula)", "Barrera de manipulación (uso de herramientas/materiales)", "Barrera de escritura (necesidad de sistemas alternativos)"],
+        "Sordoceguera": ["Barrera comunicativa táctil (necesidad de braille, dactilología)", "Barrera sensorial múltiple (acceso a información)", "Barrera de movilidad y orientación", "Barrera social y de interacción"],
+        "TEA": ["Barrera social (dificultad en interacciones grupales)", "Barrera sensorial (hipersensibilidad a ruidos o luces)", "Barrera de flexibilidad (resistencia al cambio de rutinas)"],
+        "Discapacidad Psicosocial": ["Barrera de manejo emocional (ansiedad, depresión)", "Barrera actitudinal (estigma, exclusión social)", "Barrera de concentración y memoria operativa", "Barrera de rutina y previsibilidad (necesidad de estructura)"],
+        "Discapacidad Multiple": ["Barrera de comunicación (múltiples códigos)", "Barrera de manipulación y acceso físico", "Barrera de atención y tiempo de respuesta", "Barrera pedagógica (necesidad de adaptación curricular significativa)"],
+        "TDAH": ["Barrera de atención (dificultad para mantener el foco)", "Barrera ejecutiva (planificación, organización)", "Barrera de manejo del tiempo (impulsividad)", "Barrera de regulación conductual"],
+        "TEL": ["Barrera de comprensión de instrucciones complejas", "Barrera de producción oral (fluidez, gramática)", "Barrera de interacción social por comunicación", "Barrera de lectoescritura (derivada del lenguaje)"],
+        "DEA": ["Barrera de decodificación (lectura lenta o errónea)", "Barrera de cálculo (procesamiento numérico/Discalculia)", "Barrera de escritura (Disgrafía)", "Barrera de tiempo (tiempo extra en tareas escritas)"],
+        "Talento Excepcional": ["Barrera de ritmo (aburrimiento, desmotivación por lentitud)", "Barrera social (dificultad para relacionarse con pares)", "Barrera curricular (falta de profundidad/complejidad)", "Barrera de autoexigencia o perfeccionismo"]
+    };
+
+    // --- Funciones de Barreras Dinámicas ---
+
+    function loadBarriersByCondition() {
+        const conditionSelect = document.getElementById('condition');
+        const selectedValue = conditionSelect.value;
+        const container = document.getElementById('barrierSelection');
+        container.innerHTML = ''; // Limpiar opciones anteriores
+
+        const barriers = barrierMappings[selectedValue] || barrierMappings["Sin diagnostico"];
+
+        barriers.forEach((barrier, index) => {
+            const id = `barrier-${selectedValue}-${index}`;
+
+            const label = document.createElement('label');
+            label.className = 'flex items-center text-sm text-blue-900 cursor-pointer p-1 rounded hover:bg-blue-100 transition duration-150';
+
+            const checkbox = document.createElement('input');
+            checkbox.type = 'checkbox';
+            checkbox.id = id;
+            checkbox.value = barrier;
+            checkbox.className = 'h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 mr-2';
+
+            label.appendChild(checkbox);
+            label.appendChild(document.createTextNode(barrier));
+
+            container.appendChild(label);
+        });
+
+        container.scrollTop = 0;
+    }
+
+    function collectBarriers() {
+        const selectedCheckboxes = document.querySelectorAll('#barrierSelection input[type="checkbox"]:checked');
+        let selectedBarriers = Array.from(selectedCheckboxes).map(cb => cb.value);
+
+        const customText = document.getElementById('barriersFreeText').value.trim();
+
+        if (customText) {
+            selectedBarriers.push(customText);
+        }
+
+        return selectedBarriers.join(". ");
+    }
+
+    // --- Configuración API ---
+    const API_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent";
+    let isConnected = false;
+
+    // --- Funciones de Interfaz ---
+
+    function toggleApiKey() {
+        const mode = document.getElementById('modeSelect').value;
+        const apiGroup = document.getElementById('apiGroup');
+        // El modo online ahora se llama "Modo Online (IA PIAR)"
+        if (mode === 'online') {
+             apiGroup.classList.remove('hidden');
+        } else {
+             apiGroup.classList.add('hidden');
+             isConnected = false;
+        }
+    }
+
+    function updateStatus(message, color = 'text-gray-500') {
+        const statusElement = document.getElementById('connectionStatus');
+        statusElement.textContent = `Estado: ${message}`;
+        statusElement.className = `text-sm font-medium mt-2 block ${color}`;
+    }
+
+    function setLoading(isLoading) {
+        const btn = document.querySelector('.generate-btn');
+        btn.disabled = isLoading;
+        // El mensaje de carga también se ajusta
+        btn.textContent = isLoading ? 'Generando Contenido PIAR...' : 'Generar Contenido PIAR';
+        if (isLoading) {
+             document.getElementById('output').innerHTML = '<p class="text-center text-teal-600">Cargando... (Generando Descripciones y Ajustes con IA)</p>';
+        }
+    }
+
+    async function isJsonError(response) {
+        try {
+            const errorData = await response.json();
+            if (errorData.error && errorData.error.message) {
+                return `Error del Servidor: ${errorData.error.message}`;
+            }
+        } catch (e) {
+            // Error no JSON
+        }
+
+        if (response.status === 429) {
+            return `Error 429: Límite de Cuota Excedido. Por favor, espera unos minutos y vuelve a intentarlo.`;
+        }
+
+        return `Error ${response.status}: Problema de red o clave no válida.`;
+    }
+
+    // --- Lógica de Conexión ---
+
+    async function testApiKey() {
+        const apiKey = document.getElementById('apiKey').value.trim();
+        if (!apiKey) {
+            updateStatus('Clave vacía. Ingrese su API Key.', 'text-red-600');
+            isConnected = false;
+            return;
+        }
+
+        updateStatus('Comprobando...', 'text-blue-600');
+        isConnected = false;
+
+        try {
+            const response = await fetch(`${API_URL}?key=${apiKey}`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    contents: [{ role: "user", parts: [{ text: "Prueba de conexión. Responder con una sola palabra." }] }],
+                    generationConfig: { maxOutputTokens: 5 }
+                }),
+            });
+
+            if (response.ok) {
+                updateStatus('Conexión Exitosa. ¡Listo para Planear PIAR!', 'text-teal-600');
+                isConnected = true;
+            } else {
+                 const errorMessage = await isJsonError(response);
+                 updateStatus(errorMessage, 'text-red-600');
+                 isConnected = false;
+            }
+
+        } catch (error) {
+            updateStatus('Error de Conexión: Verifique su red.', 'text-red-600');
+            console.error("API Test Error:", error);
+            isConnected = false;
+        }
+    }
+
+
+    // --- Lógica Principal de Generación ---
+
+    async function iniciarGeneracion() {
+        const mode = document.getElementById('modeSelect').value;
+        const studentName = document.getElementById('studentName').value.trim();
+        const goal = document.getElementById('goal').value.trim();
+        const subjectArea = document.getElementById('subjectArea').value.trim();
+
+        if (!studentName || !goal || !subjectArea) {
+            document.getElementById('output').innerHTML = '<p class="text-red-600 text-center font-bold">¡Error! Complete el Nombre del Estudiante, el Área Foco y el Objetivo/DBA.</p>';
+            return;
+        }
+
+        if (mode === 'online') {
+            await testApiKey();
+            if (!isConnected) {
+                document.getElementById('output').innerHTML = '<p class="text-red-600 text-center font-bold">¡Error! La API Key no es válida o no está conectada. Cambie a Modo Local o conecte su clave.</p>';
+                return;
+            }
+            await generarPlanOnlinePIAR(studentName, goal, subjectArea);
+        } else {
+            generarPlanLocalPIAR(studentName, goal, subjectArea);
+        }
+    }
+
+    // --- MOTOR LOCAL (Offline) ---
+
+    function generarPlanLocalPIAR(studentName, goal, subjectArea) {
+        const grade = document.getElementById('grade').options[document.getElementById('grade').selectedIndex].text;
+        const condition = document.getElementById('condition').options[document.getElementById('condition').selectedIndex].text;
+        const barriers = collectBarriers() || 'No identificadas';
+
+        const outputHTML = `
+            <div class="text-2xl font-bold text-teal-800 mb-2">Contenido PIAR - Modo Local (Estructura)</div>
+            <p class="mb-4 text-sm text-gray-700"><strong>Estudiante:</strong> ${studentName} (${grade} - ${condition}).</p>
+            <hr class="border-teal-300 my-4">
+
+            <h4 class="text-lg font-semibold text-gray-800 mb-2">Descripción General del Estudiante (Gustos, Intereses, Expectativas de la Familia)</h4>
+            <div class="p-3 bg-white rounded-lg border border-gray-200 min-h-[50px] italic text-gray-500">
+                [INFORMACIÓN REQUERIDA. Llenar manualmente en el Word exportado.]
+            </div>
+
+            <h4 class="text-lg font-semibold text-gray-800 mt-4 mb-2">Habilidades, Competencias y Cualidades (Lo que hace, puede hacer)</h4>
+            <div class="p-3 bg-white rounded-lg border border-gray-200 min-h-[50px] italic text-gray-500">
+                [INFORMACIÓN REQUERIDA. Llenar manualmente en el Word exportado.]
+            </div>
+
+            <h4 class="text-lg font-semibold text-teal-700 mt-6 mb-2">Tabla de Ajustes Razonables para ${subjectArea}</h4>
+            <div class="overflow-x-auto">
+                <table class="piar-table w-full border-collapse">
+                    <thead>
+                        <tr>
+                            <th class="w-[10%]">ÁREA</th>
+                            <th class="w-[20%]">OBJETIVOS/PROPÓSITOS (EBC/DBA)</th>
+                            <th class="w-[10%]">PERIODO</th>
+                            <th class="w-[15%]">BARRERAS</th>
+                            <th class="w-[25%]">AJUSTES RAZONABLES (Apoyos/Estrategias)</th>
+                            <th class="w-[20%]">EVALUACIÓN DE LOS AJUSTES</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>${subjectArea}</td>
+                            <td>${goal}</td>
+                            <td>${document.getElementById('period').value}</td>
+                            <td>${barriers}</td>
+                            <td class="italic text-gray-500">[AJUSTES SUGERIDOS: Reducir la extensión, usar apoyos visuales, dar tiempo extra.]</td>
+                            <td class="italic text-gray-500">[OBSERVACIONES: Dejar espacio para seguimiento y observaciones.]</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h4 class="text-lg font-semibold text-gray-800 mt-6 mb-2">Ajustes Razonables Adicionales (Convivencia, Socialización, Autonomía)</h4>
+            <div class="p-3 bg-white rounded-lg border border-gray-200 min-h-[50px] italic text-gray-500">
+                [RELLENAR: Estrategias para convivencia, socialización, participación, autonomía y autocontrol.]
+            </div>
+        `;
+
+        document.getElementById('output').innerHTML = outputHTML;
+        setLoading(false);
+    }
+
+    // --- MOTOR ONLINE (Gemini AI - PIAR) ---
+
+    async function generarPlanOnlinePIAR(studentName, goal, subjectArea) {
+        const apiKey = document.getElementById('apiKey').value.trim();
+        const grade = document.getElementById('grade').options[document.getElementById('grade').selectedIndex].text;
+        const condition = document.getElementById('condition').options[document.getElementById('condition').selectedIndex].text;
+        const generalDescription = document.getElementById('generalDescription').value.trim();
+        const skillDescription = document.getElementById('skillDescription').value.trim();
+        const period = document.getElementById('period').value;
+        const barriers = collectBarriers();
+        setLoading(true);
+
+        // SYSTEM PROMPT REFINADO: Solo menciona PIAR y Ajustes Razonables.
+        const systemPrompt = `Actúa como un profesional de la educación con especialidad en la implementación del Plan Individual de Ajustes Razonables (PIAR) para el contexto educativo colombiano. Genera respuestas que se ajusten a las secciones de la plantilla PIAR, manteniendo un tono formal, técnico y descriptivo, utilizando lenguaje basado en conceptos como 'desempeño', 'habilidades funcionales', 'motivación intrínseca' y 'estrategias de ajustes razonables'.`;
+
+        // USER PROMPT REFINADO: Se cambió el formato de los encabezados a '#' para facilitar el parsing y se agregó 'máximo 2048 tokens' a la configuración.
+        const userPrompt = `Genera el contenido para las siguientes secciones del PIAR para el estudiante ${studentName}, de ${grade}, con diagnóstico ${condition}, enfocado en el área de ${subjectArea} y el objetivo: "${goal}".
+
+        **Información Detallada del Estudiante:**
+        - Grado: ${grade}
+        - Condición/Diagnóstico: ${condition}
+        - Objetivo/DBA Foco: ${goal}
+        - Barreras identificadas: ${barriers || 'No identificadas.'}
+        - Descripción General (Gustos, Expectativas): ${generalDescription || 'No se proporcionó información de gustos e intereses.'}
+        - Habilidades y Competencias (Lo que hace bien): ${skillDescription || 'No se proporcionó descripción de habilidades y competencias.'}
+
+        **Tu respuesta DEBE estar estrictamente estructurada y contener SOLO el texto de las siguientes 3 secciones, sin texto introductorio, explicaciones o conclusiones. Usa los encabezados exactos en mayúsculas:**
+
+        # DESCRIPCION_GENERAL
+        Genera un párrafo fluido (mínimo 4 líneas) sobre la descripción general con énfasis en aspectos que le desagradan, gustos e intereses, y las expectativas de la familia para el proceso educativo.
+
+        # HABILIDADES_COMPETENCIAS
+        Genera un párrafo fluido (mínimo 4 líneas) describiendo en términos de lo que hace (desempeño actual), puede hacer (habilidades potenciales) o requiere apoyo, para favorecer su proceso educativo, indicando las habilidades funcionales, competencias y cualidades con las que cuenta.
+
+        # AJUSTES_PIAR_Y_SOCIALIZACION
+        Incluye las siguientes dos subsecciones internas.
+
+        ## AJUSTES_AREA
+        Proporciona una lista detallada de 3 ajustes razonables (Apoyos/Estrategias) más efectivos para el objetivo de ${subjectArea}. Describe CADA ajuste cómo se implementa, qué barrera atiende y por qué es efectivo. Usa un guion (-) por cada ajuste.
+
+        ## AJUSTES_CONVIVENCIA
+        Proporciona una lista de 3 estrategias de ajustes para el contexto de Socialización, Participación y Autonomía/Autocontrol. Describe la acción y el propósito. Usa un guion (-) por cada ajuste.
+
+        Asegúrate de no usar negritas ni markdown adicional para los párrafos, solo los encabezados en mayúsculas y guiones para las listas.`;
+        // --- FIN PROMPT ESPECÍFICO REFINADO ---
+
+        try {
+            const response = await fetch(`${API_URL}?key=${apiKey}`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    contents: [{ role: "user", parts: [{ text: userPrompt }] }],
+                    systemInstruction: { parts: [{ text: systemPrompt }] },
+                    // FIX: Aumentar el límite de tokens a 4096 para evitar el error MAX_TOKENS
+                    generationConfig: { temperature: 0.7, maxOutputTokens: 4096 }
+                }),
+            });
+
+            if (!response.ok) {
+                const errorMessage = await isJsonError(response);
+                throw new Error(errorMessage);
+            }
+
+            const data = await response.json();
+            let generatedText = data.candidates?.[0]?.content?.parts?.[0]?.text;
+
+            if (generatedText) {
+                // Limpieza inicial de markdown innecesario que el modelo pudo haber agregado.
+                generatedText = generatedText.replace(/\*\*/g, '').trim();
+
+                // --- Extracción de Secciones usando RegEx para mayor robustez ---
+
+                // Busca el contenido entre el header y el siguiente, o el final del texto
+                const generalMatch = generatedText.match(/# DESCRIPCION_GENERAL\s*([\s\S]*?)\s*(# HABILIDADES_COMPETENCIAS|# AJUSTES_PIAR_Y_SOCIALIZACION|$)/i);
+                const skillsMatch = generatedText.match(/# HABILIDADES_COMPETENCIAS\s*([\s\S]*?)\s*(# AJUSTES_PIAR_Y_SOCIALIZACION|$)/i);
+                const ajustesMatch = generatedText.match(/# AJUSTES_PIAR_Y_SOCIALIZACION\s*([\s\S]*)/i);
+
+                let general = generalMatch && generalMatch[1] ? generalMatch[1].trim() : "No generado. Revisar token limit o estructura del prompt.";
+                let skills = skillsMatch && skillsMatch[1] ? skillsMatch[1].trim() : "No generado. Revisar token limit o estructura del prompt.";
+                let adjustmentsArea = "No generado.";
+                let adjustmentsSocial = "No generado.";
+
+                if (ajustesMatch && ajustesMatch[1]) {
+                    const ajustesContent = ajustesMatch[1].trim();
+                    // Busca contenido entre sub-headers
+                    const areaMatch = ajustesContent.match(/## AJUSTES_AREA\s*([\s\S]*?)\s*## AJUSTES_CONVIVENCIA/i);
+                    // Busca contenido desde el sub-header hasta el final
+                    const socialMatch = ajustesContent.match(/## AJUSTES_CONVIVENCIA\s*([\s\S]*)/i);
+
+                    // Conversión de lista de guiones a puntos y saltos de línea para HTML
+                    adjustmentsArea = areaMatch && areaMatch[1] ? areaMatch[1].trim().replace(/-\s*/g, '• ').replace(/\n/g, '<br>') : "No generado.";
+                    adjustmentsSocial = socialMatch && socialMatch[1] ? socialMatch[1].trim().replace(/-\s*/g, '• ').replace(/\n/g, '<br>') : "No generado.";
+                }
+
+                // Asegurar que los párrafos no tengan saltos de línea innecesarios antes de renderizar
+                general = general.replace(/[\n\r]+/g, ' ').trim();
+                skills = skills.replace(/[\n\r]+/g, ' ').trim();
+
+
+                // Reconstruir el HTML de salida
+                const outputHTML = `
+                    <div class="text-2xl font-bold text-teal-800 mb-2">Contenido PIAR Generado - ${period}</div>
+                    <p class="mb-4 text-sm text-gray-700"><strong>Estudiante:</strong> ${studentName} (${grade} - ${condition}).</p>
+                    <hr class="border-teal-300 my-4">
+
+                    <h4 class="text-lg font-semibold text-gray-800 mb-2">1. Descripción General del Estudiante (Gustos, Intereses, Expectativas)</h4>
+                    <div class="p-3 bg-white rounded-lg border border-gray-200 min-h-[50px]">${general}</div>
+
+                    <h4 class="text-lg font-semibold text-gray-800 mt-4 mb-2">2. Habilidades, Competencias y Cualidades (Lo que hace, puede hacer)</h4>
+                    <div class="p-3 bg-white rounded-lg border border-gray-200 min-h-[50px]">${skills}</div>
+
+                    <h4 class="text-lg font-semibold text-teal-700 mt-6 mb-2">3. Tabla de Ajustes Razonables para ${subjectArea}</h4>
+                    <div class="overflow-x-auto">
+                        <table class="piar-table w-full border-collapse">
+                            <thead>
+                                <tr>
+                                    <th class="w-[10%]">ÁREA</th>
+                                    <th class="w-[20%]">OBJETIVOS/PROPÓSITOS (EBC/DBA)</th>
+                                    <th class="w-[10%]">PERIODO</th>
+                                    <th class="w-[15%]">BARRERAS</th>
+                                    <th class="w-[25%]">AJUSTES RAZONABLES (Apoyos/Estrategias)</th>
+                                    <th class="w-[20%]">EVALUACIÓN DE LOS AJUSTES</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>${subjectArea}</td>
+                                    <td>${goal}</td>
+                                    <td>${period}</td>
+                                    <td>${barriers || 'No identificadas. Ajustes enfocados en estrategias de apoyo.'}</td>
+                                    <td>${adjustmentsArea}</td>
+                                    <td class="italic text-gray-500">
+                                        [Dejar en blanco para el seguimiento. Se debe evaluar la efectividad de los ajustes propuestos en la semana 4, 8 y 12 del trimestre.]
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <h4 class="text-lg font-semibold text-gray-800 mt-6 mb-2">4. Ajustes Razonables Adicionales (Convivencia, Socialización, Participación, Autonomía)</h4>
+                    <div class="p-3 bg-white rounded-lg border border-gray-200 min-h-[50px]">${adjustmentsSocial}</div>
+                `;
+
+                document.getElementById('output').innerHTML = outputHTML;
+                updateStatus('Contenido PIAR Generado con Éxito.', 'text-teal-600');
+
+            } else {
+                 let finishReason = data.candidates?.[0]?.finishReason;
+                 let blockReason = data.candidates?.[0]?.safetyRatings?.[0]?.blockReason || 'desconocida';
+                // Usar console.error en vez de lanzar un nuevo error para mostrar más contexto.
+                console.error("Generated text was null/empty. Full response:", data);
+                throw new Error(`La IA no devolvió un plan estructurado. Razón de parada: ${finishReason}. Bloqueo de seguridad: ${blockReason}.`);
+            }
+
+        } catch (error) {
+            console.error("API Generación Error:", error);
+            const displayError = error.message.includes("Error del Servidor:") ? error.message : 'Error al generar el plan. Verifique su clave API o pruebe en Modo Local.';
+            document.getElementById('output').innerHTML = `<p class="text-red-600 text-center font-bold">${displayError}</p>`;
+            updateStatus(displayError, 'text-red-600');
+        } finally {
+            setLoading(false);
+        }
+    }
+
+    // --- Lógica de Exportación a Word ---
+
+    function exportToWord() {
+        const outputElement = document.getElementById('output');
+        const content = outputElement.innerHTML;
+        const studentName = document.getElementById('studentName').value.trim() || "ESTUDIANTE SIN NOMBRE";
+        const institutionName = document.getElementById('institutionName').value.trim() || "INSTITUCIÓN EDUCATIVA";
+        const familyCommitment = document.getElementById('familyCommitment').value.trim();
+
+        // Datos Institucionales y del Estudiante
+        // FIX: Reemplazar la obtención de la fecha que causaba error.
+        const elaborationDateElement = document.getElementById('elaborationDate');
+        const elaborationDate = elaborationDateElement ? elaborationDateElement.value : new Date().toLocaleDateString('es-CO'); // Usar fecha actual como fallback
+        
+        const sede = document.getElementById('sede').value.trim() || 'Sede Principal';
+        const jornada = document.getElementById('jornada').value.trim() || 'Jornada Mañana';
+        const docentesCargo = document.getElementById('docentesCargo').value.trim().replace(/\n/g, '<br>') || 'Docentes sin especificar';
+        const studentAge = document.getElementById('studentAge').value.trim() || 'N/A';
+        const grade = document.getElementById('grade').options[document.getElementById('grade').selectedIndex].text;
+        // Se usa .value en lugar de .text para que la IA reciba la clave corta, pero el texto completo en la exportación
+        const condition = document.getElementById('condition').options[document.getElementById('condition').selectedIndex].text;
+
+
+        if (content.includes("El contenido del PIAR aparecerá aquí") || content.includes("Error")) {
+            outputElement.innerHTML = `<p class="text-orange-600 text-center font-bold">⚠️ ¡Atención! Por favor, genera un plan completo y sin errores antes de exportar.</p>${content}`;
+            return;
+        }
+
+        // 1. Reemplazo de headers para Word
+        const cleanedContent = content
+            .replace(/<div class="text-2xl font-bold text-teal-800 mb-2">.*?<\/div>/g, '') // Elimina título de la app
+            .replace(/<h4 class="[^"]*">(.*?)<\/h4>/g, '<h3>$1</h3>') // Convierte h4 a h3
+            .replace(/<div class="overflow-x-auto">/g, '') // Elimina div de tabla
+            .replace(/<\/div><\/div>$/, '</div>') // Cierre de divs de contenido
+            .replace(/<p class="mb-4 text-sm text-gray-700">.*?<\/p>/g, '') // Elimina la info resumida del estudiante del output
+            .replace(/<hr class="[^"]*">/g, '');
+
+
+        // 2. Construcción del Encabezado y Datos Institucionales
+        let wordHeader = '';
+
+        // USO DE LA VARIABLE GLOBAL logoBase64
+        if (logoBase64) {
+            // Utilizamos la imagen Base64
+            wordHeader += `<p align="center"><img src="${logoBase64}" style="max-width: 150px; height: auto; margin-bottom: 10px;"></p>`;
+        }
+
+        wordHeader += `<h1 align="center" style="color: #004d40; border-bottom: 3px solid #004d40; padding-bottom: 10px; font-size: 20pt; margin-top: 5px;">${institutionName}</h1>`;
+        // ELIMINACIÓN DE "ANEXO N° 4"
+        wordHeader += `<h2 align="center" style="font-size: 16pt;">PLAN INDIVIDUAL DE AJUSTES RAZONABLES – PIAR</h2>`;
+        wordHeader += `<p style="margin-top: 20px;"><strong>Fecha de elaboración:</strong> ${elaborationDate} &emsp; <strong>Sede:</strong> ${sede} &emsp; <strong>Jornada:</strong> ${jornada}</p>`;
+        wordHeader += `<p><strong>Docentes que elaboran y cargo:</strong> ${docentesCargo}</p>`;
+
+        wordHeader += `<h3 style="color: #1a1a1a; margin-top: 30px; border-bottom: 2px solid #ccc; padding-bottom: 5px; font-size: 14pt;">DATOS DEL ESTUDIANTE</h3>`;
+        // Ya no incluye Documento de Identificación
+        wordHeader += `<p><strong>Nombre del estudiante:</strong> ${studentName} &emsp; <strong>Edad:</strong> ${studentAge} &emsp; <strong>Grado:</strong> ${grade}</p>`;
+        wordHeader += `<p><strong>Condición:</strong> ${condition}</p>`;
+
+        // 3. Construcción del Compromiso y Firmas
+
+        let commitmentSection = '';
+        if (familyCommitment) {
+            commitmentSection = `
+                <h3 style="color: #004d40; margin-top: 40px; border-bottom: 1px solid #ccc; padding-bottom: 5px; font-size: 14pt;">Compromiso de la Familia/Acudiente</h3>
+                <p style="text-align: justify; margin-bottom: 40px; border: 1px solid #000; padding: 15px; min-height: 80px;">${familyCommitment}</p>
+            `;
+        }
+
+        // Bloque de Firmas
+        const signatureBlock = `
+            <div style="margin-top: 80px; text-align: center;">
+                <table style="width: 100%; border-collapse: collapse; table-layout: fixed;">
+                    <tr>
+                        <td style="width: 33%; padding: 0 10px; text-align: center;">
+                            <br><br>
+                            <div style="border-top: 1px solid #000; padding-top: 5px;">
+                                <strong>Docente titular del grado</strong>
+                            </div>
+                        </td>
+                        <td style="width: 33%; padding: 0 10px; text-align: center;">
+                            <br><br>
+                            <div style="border-top: 1px solid #000; padding-top: 5px;">
+                                <strong>Padre, madre o acudiente del estudiante</strong>
+                            </div>
+                        </td>
+                        <td style="width: 33%; padding: 0 10px; text-align: center;">
+                            <br><br>
+                            <div style="border-top: 1px solid #000; padding-top: 5px;">
+                                <strong>Docente de Apoyo</strong>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                         <td colspan="3" style="padding-top: 60px; text-align: center;">
+                            <div style="width: 30%; margin: 0 auto; border-top: 1px solid #000; padding-top: 5px;">
+                                <strong>Vo Bo. Coordinador / Directivo Docente</strong>
+                            </div>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        `;
+
+
+        // 4. Construcción del documento HTML con metadatos específicos para Word
+        const htmlContent = `
+            <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+            <head>
+                <meta charset='utf-8'>
+                <title>PIAR ${studentName}</title>
+                <!-- Configuración de página para Word: Carta y Horizontal -->
+                <style>
+                    @page {
+                        /* TAMAÑO Y ORIENTACIÓN HORIZONTAL (LANDSCAPE) */
+                        size: Letter landscape;
+                        margin: 1.5cm 1.5cm 1.5cm 1.5cm;
+                        mso-page-orientation: landscape; /* Para compatibilidad con versiones antiguas de Word */
+                    }
+                    body { font-family: 'Arial', sans-serif; line-height: 1.5; margin: 1.5cm; font-size: 12pt; }
+                    h1, h2 { text-align: center; }
+                    h3 { color: #004d40; margin-top: 25px; margin-bottom: 10px; font-size: 14pt; }
+                    strong { font-weight: bold; }
+                    .piar-table { width: 100%; border-collapse: collapse; table-layout: fixed; margin-top: 15px; }
+                    .piar-table th, .piar-table td { border: 1px solid #000; padding: 6px; text-align: left; vertical-align: top; font-size: 10pt; }
+                    .piar-table th { background-color: #f0f0f0; font-weight: bold; }
+                    /* Clases de utilidad */
+                    .p-3 { padding: 12px; }
+                    .bg-white { background-color: #fff; }
+                    .rounded-lg { border-radius: 8px; }
+                    .border-gray-200 { border: 1px solid #ccc; }
+                </style>
+                <!-- Metadatos de Word para orientación horizontal -->
+                 <xml>
+                    <w:WordDocument>
+                        <w:View>Print</w:View>
+                        <w:Zoom>100</w:Zoom>
+                        <w:DoNotOptimizeForBrowser/>
+                        <w:TargetScreenSize>1152x864</w:TargetScreenSize>
+                        <w:DrawingGridVerticalSpacing>10</w:DrawingGridVerticalSpacing>
+                        <w:DisplayHorizontalDrawingGridEvery>0</w:DisplayHorizontalDrawingGridEvery>
+                        <w:DisplayVerticalDrawingGridEvery>0</w:DisplayVerticalDrawingGridEvery>
+                        <w:Compatibility>
+                            <w:BreakWrappedTables/>
+                            <w:SnapToGridInCell/>
+                            <w:WrapTextWithPunct/>
+                            <w:UseAsianBreakRules/>
+                            <w:DontGrowAutofit/>
+                        </w:Compatibility>
+                        <w:BrowserLevel>MicrosoftInternetExplorer4</w:BrowserLevel>
+                        <w:ShapeDefaults>
+                            <o:p:WebBrowserFile/>
+                        </w:ShapeDefaults>
+                        <w:PunctuationKerning/>
+                    </w:WordDocument>
+                </xml>
+            </head>
+            <body>
+                ${wordHeader}
+                ${cleanedContent}
+                ${commitmentSection}
+                ${signatureBlock}
+            </body>
+            </html>
+        `;
+
+        // 5. Creación y descarga del Blob
+        const blob = new Blob([htmlContent], {
+            type: 'application/msword;charset=utf-8'
+        });
+
+        const safeStudentName = studentName.replace(/[^a-zA-Z0-9]/g, '_');
+        // ELIMINACIÓN DE "ANEXO_N4" DEL NOMBRE DEL ARCHIVO
+        const filename = `PIAR_${safeStudentName}_${new Date().toLocaleDateString('es-CO').replace(/\//g, '-')}.doc`;
+
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(link.href);
+    }
+
+    // --- Funciones de Utilidad ---
+    function limpiarFormulario() {
+        document.getElementById('institutionName').value = '';
+        // Limpiar el campo de archivo y la previsualización del logo
+        document.getElementById('logoInput').value = '';
+        logoBase64 = '';
+        document.getElementById('logoPreview').classList.add('hidden');
+        document.getElementById('logoPlaceholder').classList.remove('hidden');
+        // Fin de limpieza del logo
+
+        document.getElementById('familyCommitment').value = '';
+        // FIX: Asegurar que el campo de fecha de elaboración se limpia si existe.
+        const elaborationDateElement = document.getElementById('elaborationDate');
+        if (elaborationDateElement) {
+            elaborationDateElement.value = '';
+        }
+        
+        document.getElementById('sede').value = '';
+        document.getElementById('jornada').value = '';
+        document.getElementById('docentesCargo').value = '';
+        document.getElementById('studentAge').value = '';
+        document.getElementById('generalDescription').value = '';
+        document.getElementById('skillDescription').value = '';
+        document.getElementById('period').value = 'Tercer Trimestre';
+
+        document.getElementById('studentName').value = '';
+        document.getElementById('grade').value = '1';
+        document.getElementById('condition').value = 'Sin diagnostico';
+        document.getElementById('barriersFreeText').value = '';
+        document.getElementById('goal').value = '';
+        document.getElementById('subjectArea').value = 'Lenguaje';
+
+        document.getElementById('apiKey').value = '';
+        document.getElementById('output').innerHTML = '<p class="text-gray-500 text-center">El contenido del PIAR aparecerá aquí, listo para exportar.</p>';
+        updateStatus('Desconectado');
+        isConnected = false;
+        toggleApiKey();
+        loadBarriersByCondition();
+    }
+
+    // Inicializar la vista: cargar barreras por defecto
+    window.onload = function() {
+        toggleApiKey();
+        loadBarriersByCondition();
+    };
+</script>
+</body>
+</html>
